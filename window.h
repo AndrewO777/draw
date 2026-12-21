@@ -15,7 +15,8 @@ typedef enum Mode {
     BOX_DRAWING,
     SELECTING,
     DRAGGING,
-    ERASING
+    ERASING,
+    LINE_DRAWING
 } Mode;
 
 typedef struct Window {
