@@ -216,7 +216,9 @@ int main() {
                     b_resizing = false;
                     if(e.key.key == SDLK_SPACE) { // TODO: add clear layer
                         for(uint8_t i = 0; i < 6; ++i) {
-                            draw(p_win->p_screen_renderer, NULL, p_win->p_tex_layers[i], NULL, NULL);
+                            SDL_SetRenderTarget(p_win->p_screen_renderer, p_win->p_tex_layers[i]);
+                            SDL_SetRenderDrawColor(p_win->p_screen_renderer, 0, 0, 0, 0);
+                            SDL_RenderClear(p_win->p_screen_renderer);
                         }
                         if(b_isolated_layer) {
                             draw_layer(p_win->p_screen_renderer,p_win->p_tex_layers, p_win->p_texture,NULL,NULL,current_layer);
