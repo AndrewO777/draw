@@ -19,3 +19,5 @@ Keybinds:
 - z: undo
 - Space: clear screen
 - w: draw without updating start position
+- 1-6: select layer
+- a: toggle isolate layer

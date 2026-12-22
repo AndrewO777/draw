@@ -20,6 +20,20 @@ void draw(SDL_Renderer* p_renderer, SDL_Texture* p_draw_texture, SDL_Texture* p_
     }
 }
 
+void draw_layers(SDL_Renderer* p_renderer, SDL_Texture** p_draw_texture_layers, SDL_Texture* p_target_texture,SDL_FRect* p_src_rect, SDL_FRect* p_dst_rect, int target_layer) {
+    draw(p_renderer, NULL, p_target_texture, NULL, NULL);
+    for(uint8_t i = 0; i < target_layer; ++i){
+        draw(p_renderer, p_draw_texture_layers[i], p_target_texture, p_src_rect, p_dst_rect);
+    }
+    draw(p_renderer, p_target_texture, NULL, NULL, NULL);
+}
+
+void draw_layer(SDL_Renderer* p_renderer, SDL_Texture** p_draw_texture_layers, SDL_Texture* p_target_texture,SDL_FRect* p_src_rect, SDL_FRect* p_dst_rect, int target_layer) {
+    draw(p_renderer, NULL, p_target_texture, NULL, NULL);
+    draw(p_renderer, p_draw_texture_layers[target_layer], p_target_texture, p_src_rect, p_dst_rect);
+    draw(p_renderer, p_target_texture, NULL, NULL, NULL);
+}
+
 SDL_FRect get_rect(int x1, int x2, int y1, int y2) {
     SDL_FRect rect;
     rect.x = x1 < x2 ? x1 : x2;
@@ -29,25 +43,78 @@ SDL_FRect get_rect(int x1, int x2, int y1, int y2) {
     return rect;
 }
 
-void draw_rect(SDL_Renderer* p_renderer, SDL_Texture* p_texture, const SDL_FRect* p_rect, const RGBA color) {
+void draw_rect(SDL_Renderer* p_renderer, SDL_Texture* p_texture, SDL_Texture* p_layer_texture, const SDL_FRect* p_rect, const RGBA color) {
     if(p_renderer == NULL || p_rect == NULL) { return; }
+    if(p_layer_texture) {
+        SDL_SetRenderTarget(p_renderer, p_layer_texture);
+        SDL_SetRenderDrawColor(p_renderer, color.red, color.green, color.blue, color.alpha);
+        SDL_RenderRect(p_renderer, p_rect);
+        SDL_SetRenderTarget(p_renderer, p_texture);
+        SDL_RenderTexture(p_renderer, p_layer_texture, NULL,NULL);
+        draw(p_renderer, p_texture, NULL, NULL, NULL);
+        return;
+    }
     SDL_SetRenderTarget(p_renderer, p_texture);
     SDL_SetRenderDrawColor(p_renderer, color.red, color.green, color.blue, color.alpha);
     SDL_RenderRect(p_renderer, p_rect);
     draw(p_renderer, p_texture, NULL, NULL, NULL);
 }
 
-void draw_line(SDL_Renderer* p_renderer, SDL_Texture* p_texture, const float x1, const float x2, const float y1, const float y2, const RGBA color) {
+void draw_line(SDL_Renderer* p_renderer, SDL_Texture* p_texture, SDL_Texture* p_layer_texture, const float x1, const float x2, const float y1, const float y2, const RGBA color) {
     if(p_renderer == NULL || p_texture == NULL) { return; }
+    if(p_layer_texture) {
+        SDL_SetRenderTarget(p_renderer, p_layer_texture);
+        SDL_SetRenderDrawColor(p_renderer, color.red, color.green, color.blue, color.alpha);
+        SDL_RenderLine(p_renderer, x1, y1, x2, y2);
+        SDL_SetRenderTarget(p_renderer, p_texture);
+        SDL_RenderTexture(p_renderer, p_layer_texture, NULL,NULL);
+        draw(p_renderer, p_texture, NULL, NULL, NULL);
+        return;
+    }
     SDL_SetRenderTarget(p_renderer, p_texture);
     SDL_SetRenderDrawColor(p_renderer, color.red, color.green, color.blue, color.alpha);
     SDL_RenderLine(p_renderer, x1, y1, x2, y2);
     draw(p_renderer, p_texture, NULL, NULL, NULL);
 }
 
-void draw_circle(SDL_Renderer* p_renderer, SDL_Texture* p_texture, const float x, const float y, const float radius, const RGBA color) {
+void erase_circle(SDL_Renderer* p_renderer, SDL_Texture* p_texture, SDL_Texture* p_layer_texture, const float x, const float y, const float radius) {
     if(p_renderer == NULL || p_texture == NULL) { return; }
-    SDL_SetRenderTarget(p_renderer, p_texture);
+    SDL_BlendMode blnd = SDL_ComposeCustomBlendMode(
+        SDL_BLENDFACTOR_ZERO,                 /* src colour factor: ignored     */
+        SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA,  /* dst colour factor: *(1-srcA)   */
+        SDL_BLENDOPERATION_ADD,
+        SDL_BLENDFACTOR_ZERO,                 /* src alpha factor: ignored      */
+        SDL_BLENDFACTOR_ONE_MINUS_SRC_ALPHA,  /* dst alpha factor: *(1-srcA)    */
+        SDL_BLENDOPERATION_ADD);
+    if(p_layer_texture) {
+        SDL_SetRenderTarget(p_renderer, p_layer_texture);
+    } else {
+        SDL_SetRenderTarget(p_renderer, p_texture);
+    }
+    SDL_SetRenderDrawBlendMode(p_renderer, blnd);
+    SDL_SetRenderDrawColor(p_renderer, 0, 0, 0, 255);
+    int a,b = 0;
+    SDL_RenderPoint(p_renderer, x, y);
+    while(b < radius) {
+        a = sqrt(radius*radius - b*b);
+        for(int i = 0; i < a; ++i) {
+            SDL_RenderPoint(p_renderer, x+i, y+b);
+            SDL_RenderPoint(p_renderer, x-i, y+b);
+            SDL_RenderPoint(p_renderer, x+i, y-b);
+            SDL_RenderPoint(p_renderer, x-i, y-b);
+        }
+        ++b;
+    }
+    SDL_SetRenderDrawBlendMode(p_renderer, SDL_BLENDMODE_BLEND);
+}
+
+void draw_circle(SDL_Renderer* p_renderer, SDL_Texture* p_texture, SDL_Texture* p_layer_texture, const float x, const float y, const float radius, const RGBA color) {
+    if(p_renderer == NULL || p_texture == NULL) { return; }
+    if(p_layer_texture) {
+        SDL_SetRenderTarget(p_renderer, p_layer_texture);
+    } else {
+        SDL_SetRenderTarget(p_renderer, p_texture);
+    }
     SDL_SetRenderDrawColor(p_renderer, color.red, color.green, color.blue, color.alpha);
     int a,b = 0;
     SDL_RenderPoint(p_renderer, x, y);
@@ -60,6 +127,10 @@ void draw_circle(SDL_Renderer* p_renderer, SDL_Texture* p_texture, const float x
             SDL_RenderPoint(p_renderer, x-i, y-b);
         }
         ++b;
+    }
+    if(p_layer_texture) {
+        SDL_SetRenderTarget(p_renderer, p_texture);
+        SDL_RenderTexture(p_renderer, p_layer_texture, NULL,NULL);
     }
     draw(p_renderer, p_texture, NULL, NULL, NULL);
 }
