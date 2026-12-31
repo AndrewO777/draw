@@ -92,9 +92,9 @@ int main() {
                                     close_sdl(p_win);
                                 }
                                 draw(p_win->p_screen_renderer, NULL, p_temp_texture, NULL, NULL);
-                                draw(p_win->p_screen_renderer, p_temp_texture, p_win->p_texture, NULL, &p_win->clipboard_rect);
-                                draw(p_win->p_screen_renderer, p_win->p_texture, NULL, NULL, NULL);
+                                draw(p_win->p_screen_renderer, p_temp_texture, p_win->p_tex_layers[current_layer], NULL, &p_win->clipboard_rect);
                                 SDL_DestroyTexture(p_temp_texture);
+                                draw_layers(p_win->p_screen_renderer,p_win->p_tex_layers, p_win->p_texture,NULL,NULL,current_layer+1);
                             } else {
                                 p_win->mode = DRAWING;
                             }
@@ -124,8 +124,8 @@ int main() {
                             p_win->clipboard_rect = rect;
                             p_win->mode = DRAGGING;
                         } else if(p_win->mode == DRAGGING) {
-                            draw(p_win->p_screen_renderer, p_win->p_clipboard_texture, p_win->p_texture, NULL, &p_win->clipboard_rect);
-                            draw(p_win->p_screen_renderer, p_win->p_texture, NULL, NULL, NULL);
+                            draw(p_win->p_screen_renderer, p_win->p_clipboard_texture, p_win->p_tex_layers[current_layer], NULL, &p_win->clipboard_rect);
+                            draw_layers(p_win->p_screen_renderer,p_win->p_tex_layers, p_win->p_texture,NULL,NULL,current_layer+1);
                             SDL_Texture* p_temp_texture = SDL_CreateTexture(p_win->p_screen_renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, texture_width, texture_height);
                             if(p_temp_texture == NULL) {
                                 printf("Failed to create select box indicator texture: SDL_Error %s\n", SDL_GetError());
@@ -138,6 +138,7 @@ int main() {
                                     p_win->clipboard_rect.x+p_win->clipboard_rect.w, 
                                     p_win->clipboard_rect.y, 
                                     p_win->clipboard_rect.y+p_win->clipboard_rect.h);
+                            SDL_DestroyTexture(p_temp_texture);
                         }
                         add_action(p_win, current_layer);
                     }
@@ -313,11 +314,11 @@ int main() {
                         if(p_win->p_clipboard_texture != NULL) {
                             float center_x, center_y;
                             SDL_GetMouseState(&center_x, &center_y);
-                            center_x -= (p_win->clipboard_rect.w/2);
-                            center_y -= (p_win->clipboard_rect.h/2);
+                            center_x -= roundf((p_win->clipboard_rect.w/2));
+                            center_y -= roundf((p_win->clipboard_rect.h/2));
                             SDL_FRect dst_rect = {center_x, center_y, p_win->clipboard_rect.w, p_win->clipboard_rect.h};
-                            draw(p_win->p_screen_renderer, p_win->p_clipboard_texture, p_win->p_texture, NULL, &dst_rect);
-                            draw(p_win->p_screen_renderer, p_win->p_texture, NULL, NULL, NULL);
+                            draw(p_win->p_screen_renderer, p_win->p_clipboard_texture, p_win->p_tex_layers[current_layer], NULL, &dst_rect);
+                            draw_layers(p_win->p_screen_renderer,p_win->p_tex_layers, p_win->p_texture,NULL,NULL,current_layer+1);
                             add_action(p_win, current_layer);
                             p_win->mode = DRAWING;
                         }

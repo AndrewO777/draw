@@ -97,12 +97,8 @@ void erase_circle(SDL_Renderer* p_renderer, SDL_Texture* p_texture, SDL_Texture*
     SDL_RenderPoint(p_renderer, x, y);
     while(b < radius) {
         a = sqrt(radius*radius - b*b);
-        for(int i = 0; i < a; ++i) {
-            SDL_RenderPoint(p_renderer, x+i, y+b);
-            SDL_RenderPoint(p_renderer, x-i, y+b);
-            SDL_RenderPoint(p_renderer, x+i, y-b);
-            SDL_RenderPoint(p_renderer, x-i, y-b);
-        }
+        SDL_RenderLine(p_renderer, x-a, y+b, x+a, y+b);
+        SDL_RenderLine(p_renderer, x-a, y-b, x+a, y-b);
         ++b;
     }
     SDL_SetRenderDrawBlendMode(p_renderer, SDL_BLENDMODE_BLEND);
@@ -120,12 +116,8 @@ void draw_circle(SDL_Renderer* p_renderer, SDL_Texture* p_texture, SDL_Texture* 
     SDL_RenderPoint(p_renderer, x, y);
     while(b < radius) {
         a = sqrt(radius*radius - b*b);
-        for(int i = 0; i < a; ++i) {
-            SDL_RenderPoint(p_renderer, x+i, y+b);
-            SDL_RenderPoint(p_renderer, x-i, y+b);
-            SDL_RenderPoint(p_renderer, x+i, y-b);
-            SDL_RenderPoint(p_renderer, x-i, y-b);
-        }
+        SDL_RenderLine(p_renderer, x-a, y+b, x+a, y+b);
+        SDL_RenderLine(p_renderer, x-a, y-b, x+a, y-b);
         ++b;
     }
     if(p_layer_texture) {

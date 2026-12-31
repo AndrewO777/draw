@@ -50,6 +50,7 @@ Window* create_window(int* texture_width, int* texture_height) {
         close_sdl(p_win);
         return NULL;
     }
+    SDL_SetDefaultTextureScaleMode(p_win->p_screen_renderer, SDL_SCALEMODE_PIXELART);
     p_win->stack_size = 0;
     p_win->mode = 0;
     SDL_GetWindowSize(p_win->p_window, texture_width, texture_height);
